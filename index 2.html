@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#241340" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="LOVEVERSE 3D — a romantic 3D world made for two." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LOVEVERSE 3D" />
+<title>LOVEVERSE 3D — A World Made For Two</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23241340'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle'%3E%F0%9F%92%96%3C/text%3E%3C/svg%3E" />
+<style>
+:root{
+  --love-50:#fff5f9;--love-100:#ffe6f0;--love-200:#ffc9de;--love-300:#ff9ec4;
+  --love-400:#ff6fa5;--love-500:#f83e86;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{
+  background:#190f2b;color:#fff;overflow:hidden;overscroll-behavior:none;
+  font-family:'Quicksand',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+canvas#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+
+/* ---------- overlay ---------- */
+#overlay{
+  position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(var(--safe-top) + 1rem) 1.1rem calc(var(--safe-bottom) + 1.15rem);
+  pointer-events:none;opacity:0;transition:opacity .6s ease;
+}
+#overlay.show{opacity:1;}
+#overlay::before,#overlay::after{content:"";position:absolute;left:0;right:0;pointer-events:none;}
+#overlay::before{top:0;height:190px;background:linear-gradient(to bottom,rgba(36,19,64,.72),rgba(36,19,64,0));}
+#overlay::after{bottom:0;height:340px;background:linear-gradient(to top,rgba(27,15,46,.92),rgba(27,15,46,.45) 45%,rgba(27,15,46,0));}
+
+.top{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
+.top-row{width:100%;display:flex;justify-content:flex-end;}
+.icon-btn{
+  pointer-events:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);
+  color:#fff;font-size:18px;line-height:1;cursor:pointer;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:transform .2s ease,background .2s ease;
+}
+.icon-btn:active{transform:scale(.9);}
+
+.logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px;}
+.logo-row{display:flex;align-items:center;gap:8px;}
+.logo-heart{width:36px;height:36px;animation:pulseHeart 1.6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,111,165,.75));}
+.logo-title{
+  margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:2rem;line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(90deg,#fff,var(--love-100),var(--love-300));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 24px rgba(255,111,165,.55));
+}
+.logo-badge{
+  border-radius:12px;border:1px solid rgba(255,255,255,.4);
+  background:linear-gradient(135deg,var(--love-300),var(--love-500));
+  padding:4px 8px;font-size:12px;font-weight:700;letter-spacing:.18em;color:#fff;
+  box-shadow:0 0 40px rgba(255,111,165,.45);
+}
+.logo-tag{margin:0;font-size:10px;font-weight:600;letter-spacing:.45em;padding-left:.45em;text-transform:uppercase;color:rgba(255,230,240,.8);}
+
+.actions{position:relative;z-index:1;width:100%;max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn{
+  pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;border-radius:18px;padding:15px 18px;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.02em;color:#fff;
+  border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);
+  box-shadow:0 18px 45px rgba(25,15,43,.35);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:transform .25s ease,background .25s ease,box-shadow .25s ease;
+  cursor:pointer;touch-action:manipulation;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{
+  border-color:rgba(255,255,255,.15);padding:17px 18px;font-size:17px;
+  background:linear-gradient(90deg,var(--love-400),var(--love-500) 55%,#d946ef);
+  box-shadow:0 12px 32px rgba(248,62,134,.45);
+}
+.btn-primary:active{box-shadow:0 8px 22px rgba(248,62,134,.55);}
+.foot{margin:4px 0 0;text-align:center;font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(255,255,255,.6);}
+
+@keyframes pulseHeart{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+#overlay .anim{opacity:0;}
+#overlay.show .anim{animation:fadeUp .7s cubic-bezier(.16,1,.3,1) both;}
+#overlay.show .a1{animation-delay:.05s;}
+#overlay.show .a2{animation-delay:.15s;}
+#overlay.show .a3{animation-delay:.25s;}
+#overlay.show .a4{animation-delay:.35s;}
+#overlay.show .a5{animation-delay:.45s;}
+
+/* ---------- loading screen ---------- */
+#loader{
+  position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:0 2rem;
+  background:radial-gradient(circle at 50% 30%,#40206b 0%,#241340 45%,#140b24 100%);
+  transition:opacity .55s ease;
+}
+#loader.hide{opacity:0;pointer-events:none;}
+#loader.gone{display:none;}
+.loader-heart{width:64px;height:64px;animation:pulseHeart 1.6s ease-in-out infinite;filter:drop-shadow(0 0 35px rgba(255,111,165,.8));}
+.loader-title{margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;letter-spacing:.04em;text-align:center;}
+.loader-msg{margin:6px 0 0;font-size:14px;color:rgba(255,230,240,.75);text-align:center;}
+.loader-bar-wrap{width:100%;max-width:220px;}
+.loader-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;}
+.loader-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--love-300),var(--love-400),#e879f9);transition:width .15s linear;}
+.loader-pct{margin:8px 0 0;text-align:center;font-size:12px;font-weight:600;letter-spacing:.15em;color:rgba(255,230,240,.7);}
+
+/* ---------- panel ---------- */
+#backdrop{
+  position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
+  padding:4rem 1rem calc(var(--safe-bottom) + 1rem);
+  background:rgba(18,10,32,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+#backdrop.show{opacity:1;pointer-events:auto;}
+.panel{
+  position:relative;width:100%;max-width:430px;border-radius:26px;padding:20px;
+  border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(to bottom,rgba(58,30,94,.97),rgba(34,18,57,.97));
+  box-shadow:0 18px 45px rgba(25,15,43,.5);
+  transform:translateY(14px) scale(.96);
+  transition:transform .3s cubic-bezier(.34,1.4,.64,1);
+}
+#backdrop.show .panel{transform:translateY(0) scale(1);}
+.badge{display:inline-block;border-radius:999px;border:1px solid rgba(255,158,196,.4);background:rgba(255,111,165,.2);color:var(--love-200);padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;}
+.panel h3{margin:8px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:24px;}
+.panel-sub{margin:6px 0 0;font-size:14px;line-height:1.5;color:rgba(255,245,249,.78);max-width:88%;}
+.panel-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:rgba(255,255,255,.9);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.panel-close:active{transform:scale(.9);}
+.panel-body{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
+.panel .btn{margin-top:18px;}
+.upcoming-item{display:flex;align-items:center;gap:12px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);padding:12px 14px;}
+.upcoming-item .ic{font-size:20px;}
+.t{font-size:14px;font-weight:600;}
+.d{margin-top:2px;font-size:12px;color:rgba(255,255,255,.55);}
+.set-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,230,240,.7);}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.seg button{border-radius:12px;padding:10px 8px;font-family:inherit;font-size:14px;font-weight:600;text-transform:capitalize;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;}
+.seg button.active{border-color:rgba(255,201,222,.7);background:rgba(255,111,165,.3);color:#fff;}
+.seg button:active{transform:scale(.95);}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);padding:12px 16px;margin-top:4px;}
+.switch{position:relative;flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.2);border:none;cursor:pointer;transition:background .3s;padding:0;}
+.switch.on{background:var(--love-500);}
+.switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .3s ease;}
+.switch.on .knob{left:23px;}
+
+@media (min-width:640px){
+  #overlay{padding:calc(var(--safe-top) + 1.5rem) 2rem calc(var(--safe-bottom) + 1.75rem);}
+  .logo-heart{width:48px;height:48px;}
+  .logo-title{font-size:3rem;}
+  .logo-row{gap:12px;}
+  .logo-badge{font-size:14px;padding:6px 10px;}
+  .logo-tag{font-size:12px;}
+  #backdrop{align-items:center;padding-bottom:1.5rem;}
+  .panel{padding:24px;}
+}
+@media (min-width:1024px){
+  .logo-title{font-size:3.75rem;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<!-- ================= UI OVERLAY ================= -->
+<div id="overlay">
+  <div class="top">
+    <div class="top-row anim a1">
+      <button class="icon-btn" id="btn-settings" aria-label="Settings">⚙</button>
+    </div>
+    <div class="logo anim a2">
+      <div class="logo-row">
+        <svg class="logo-heart" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffd1e3"/>
+              <stop offset="45%" stop-color="#ff8fb8"/>
+              <stop offset="100%" stop-color="#f83e86"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 56C32 56 8 40 8 24C8 15 15 8 24 8C28.5 8 31 10.5 32 13C33 10.5 35.5 8 40 8C49 8 56 15 56 24C56 40 32 56 32 56Z" fill="url(#heartGrad)"/>
+          <ellipse cx="22" cy="20" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-25 22 20)"/>
+        </svg>
+        <h1 class="logo-title">LOVEVERSE</h1>
+        <span class="logo-badge">3D</span>
+      </div>
+      <p class="logo-tag">A World Made For Two</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary anim a3" id="btn-journey"><span>✨</span> Start Journey</button>
+    <div class="btn-row anim a4">
+      <button class="btn" id="btn-login">Login</button>
+      <button class="btn" id="btn-register">Register</button>
+    </div>
+    <p class="foot anim a5">LOVEVERSE 3D · Phase 1 — Your island is waiting</p>
+  </div>
+</div>
+
+<!-- ================= PANEL ================= -->
+<div id="backdrop">
+  <div class="panel" role="dialog" aria-modal="true">
+    <span class="badge" id="panel-badge">Phase 2</span>
+    <h3 id="panel-title">Title</h3>
+    <p class="panel-sub" id="panel-sub">Subtitle</p>
+    <button class="panel-close" id="panel-close" aria-label="Close">✕</button>
+    <div class="panel-body" id="panel-body"></div>
+    <button class="btn" id="panel-ok">Got it</button>
+  </div>
+</div>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div id="loader">
+  <svg class="loader-heart" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id="heartGrad2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffd1e3"/>
+        <stop offset="45%" stop-color="#ff8fb8"/>
+        <stop offset="100%" stop-color="#f83e86"/>
+      </linearGradient>
+    </defs>
+    <path d="M32 56C32 56 8 40 8 24C8 15 15 8 24 8C28.5 8 31 10.5 32 13C33 10.5 35.5 8 40 8C49 8 56 15 56 24C56 40 32 56 32 56Z" fill="url(#heartGrad2)"/>
+    <ellipse cx="22" cy="20" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-25 22 20)"/>
+  </svg>
+  <div>
+    <h2 class="loader-title">LOVEVERSE 3D</h2>
+    <p class="loader-msg" id="loader-msg">Building your little island of love...</p>
+  </div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+    <p class="loader-pct" id="loader-pct">0%</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = { panel: null, quality: 'auto', sound: true };
+
+/* =========================================================
+   LOADER
+   ========================================================= */
+const loaderEl = document.getElementById('loader');
+const loaderFill = document.getElementById('loader-fill');
+const loaderPct = document.getElementById('loader-pct');
+const loaderMsg = document.getElementById('loader-msg');
+const overlayEl = document.getElementById('overlay');
+
+let sceneReady = false;
+let loaderFinished = false;
+const loaderStart = performance.now();
+const LOADER_MS = 1700;
+
+function updateLoader() {
+  if (loaderFinished) return;
+
+  const pct = Math.min(100, Math.round(((performance.now() - loaderStart) / LOADER_MS) * 100));
+  loaderFill.style.width = pct + '%';
+  loaderPct.textContent = pct + '%';
+  if (pct >= 100) loaderMsg.textContent = 'Your island is ready 💞';
+
+  if (pct >= 100 && sceneReady) {
+    loaderFinished = true;
+    loaderEl.classList.add('hide');
+    overlayEl.classList.add('show');
+    setTimeout(() => loaderEl.classList.add('gone'), 700);
+  }
+}
+
+/* =========================================================
+   UI PANELS
+   ========================================================= */
+const backdrop = document.getElementById('backdrop');
+const panelBadge = document.getElementById('panel-badge');
+const panelTitle = document.getElementById('panel-title');
+const panelSub = document.getElementById('panel-sub');
+const panelBody = document.getElementById('panel-body');
+const panelOk = document.getElementById('panel-ok');
+
+const PANELS = {
+  login: {
+    badge: 'Phase 2',
+    title: 'Welcome back 💞',
+    sub: 'Sign in to continue your shared journey.',
+    kind: 'upcoming',
+  },
+  register: {
+    badge: 'Phase 2',
+    title: 'Create your loveverse',
+    sub: 'Start a brand new world made for two.',
+    kind: 'upcoming',
+  },
+  journey: {
+    badge: 'Phase 2',
+    title: 'Your journey begins soon',
+    sub: 'The 3D lobby, partner pairing, and live multiplayer arrive in Phase 2.',
+    kind: 'upcoming',
+  },
+  settings: {
+    badge: 'Phase 1',
+    title: 'Settings',
+    sub: 'Tune the experience to your device.',
+    kind: 'settings',
+  },
+};
+
+const UPCOMING = [
+  { icon: '✉️', title: 'Email & password', detail: 'Secure login with Supabase Auth' },
+  { icon: '🔗', title: 'Magic link', detail: 'One-tap sign in, no password needed' },
+  { icon: '💞', title: 'Partner pairing', detail: 'Connect two accounts with an invite code' },
+];
+
+function renderPanelBody() {
+  panelBody.innerHTML = '';
+
+  if (state.panel === 'settings') {
+    const label = document.createElement('p');
+    label.className = 'set-label';
+    label.textContent = 'Graphics quality';
+    panelBody.appendChild(label);
+
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    ['auto', 'low', 'high'].forEach((level) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = level;
+      if (state.quality === level) b.classList.add('active');
+      b.addEventListener('click', () => {
+        state.quality = level;
+        applyQuality();
+        renderPanelBody();
+      });
+      seg.appendChild(b);
+    });
+    panelBody.appendChild(seg);
+
+    const row = document.createElement('div');
+    row.className = 'switch-row';
+
+    const textWrap = document.createElement('div');
+    const t1 = document.createElement('div');
+    t1.className = 't';
+    t1.textContent = 'Ambient sound';
+    const t2 = document.createElement('div');
+    t2.className = 'd';
+    t2.textContent = 'Ocean waves & soft music (Phase 2)';
+    textWrap.appendChild(t1);
+    textWrap.appendChild(t2);
+
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'switch' + (state.sound ? ' on' : '');
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-checked', String(state.sound));
+    sw.setAttribute('aria-label', 'Toggle ambient sound');
+    const knob = document.createElement('span');
+    knob.className = 'knob';
+    sw.appendChild(knob);
+    sw.addEventListener('click', () => {
+      state.sound = !state.sound;
+      sw.classList.toggle('on', state.sound);
+      sw.setAttribute('aria-checked', String(state.sound));
+    });
+
+    row.appendChild(textWrap);
+    row.appendChild(sw);
+    panelBody.appendChild(row);
+    return;
+  }
+
+  UPCOMING.forEach((item) => {
+    const el = document.createElement('div');
+    el.className = 'upcoming-item';
+
+    const ic = document.createElement('span');
+    ic.className = 'ic';
+    ic.textContent = item.icon;
+
+    const textWrap = document.createElement('div');
+    const t = document.createElement('div');
+    t.className = 't';
+    t.textContent = item.title;
+    const d = document.createElement('div');
+    d.className = 'd';
+    d.textContent = item.detail;
+    textWrap.appendChild(t);
+    textWrap.appendChild(d);
+
+    el.appendChild(ic);
+    el.appendChild(textWrap);
+    panelBody.appendChild(el);
+  });
+}
+
+function openPanel(name) {
+  const info = PANELS[name];
+  if (!info) return;
+
+  state.panel = name;
+  panelBadge.textContent = info.badge;
+  panelTitle.textContent = info.title;
+  panelSub.textContent = info.sub;
+  panelOk.textContent = info.kind === 'settings' ? 'Done' : 'Got it';
+  panelOk.className = info.kind === 'settings' ? 'btn btn-primary' : 'btn';
+  renderPanelBody();
+  backdrop.classList.add('show');
+}
+
+function closePanel() {
+  state.panel = null;
+  backdrop.classList.remove('show');
+}
+
+/* =========================================================
+   THREE.JS SCENE
+   ========================================================= */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false,
+  powerPreference: 'high-performance',
+});
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#ffc2d4');
+
+const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 400);
+
+let viewScale = 1;
+
+function applyQuality() {
+  const cap = state.quality === 'low' ? 1 : 2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+}
+
+function resize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / h;
+  viewScale = Math.min(1.8, Math.max(1, Math.sqrt(0.95 / aspect)));
+  renderer.setSize(w, h, false);
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+  applyQuality();
+}
+
+/* ---------- lights ---------- */
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+scene.add(new THREE.HemisphereLight('#ffd6e8', '#4a2a7a', 0.6));
+const sun = new THREE.DirectionalLight('#fff0f5', 2.4);
+sun.position.set(4, 8, 6);
+scene.add(sun);
+
+/* ---------- sky dome ---------- */
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTop: { value: new THREE.Color('#2e1352') },
+    uMid: { value: new THREE.Color('#c56aa4') },
+    uBottom: { value: new THREE.Color('#ffc2d4') },
+  },
+  vertexShader: `
+    varying vec3 vDir;
+    void main() {
+      vDir = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uTop;
+    uniform vec3 uMid;
+    uniform vec3 uBottom;
+    varying vec3 vDir;
+    void main() {
+      vec3 dir = normalize(vDir);
+      float h = dir.y;
+      vec3 color = mix(uBottom, uMid, smoothstep(0.0, 0.24, h));
+      color = mix(color, uTop, smoothstep(0.18, 0.7, h));
+      vec3 sunDir = normalize(vec3(0.0, 0.14, -1.0));
+      float glow = pow(max(dot(dir, sunDir), 0.0), 8.0);
+      color += vec3(1.0, 0.82, 0.66) * glow * 0.5;
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `,
+  side: THREE.BackSide,
+  depthWrite: false,
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 24), skyMat);
+sky.renderOrder = -1;
+scene.add(sky);
+
+/* ---------- ocean ---------- */
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uShallow: { value: new THREE.Color('#93ead9') },
+    uDeep: { value: new THREE.Color('#5a6fc7') },
+    uFoam: { value: new THREE.Color('#fff2f7') },
+    uHorizon: { value: new THREE.Color('#ffc2d4') },
+  },
+  vertexShader: `
+    uniform float uTime;
+    varying vec2 vPlane;
+    varying float vWave;
+    varying vec3 vView;
+    void main() {
+      vec3 p = position;
+      vPlane = p.xy;
+      float calm = mix(0.4, 1.0, smoothstep(3.0, 12.0, length(p.xy)));
+      float wave =
+        sin(p.x * 0.32 + uTime * 0.9) * 0.34 +
+        sin(p.y * 0.48 - uTime * 0.7) * 0.24 +
+        sin((p.x + p.y) * 0.18 + uTime * 0.45) * 0.22;
+      wave *= calm;
+      p.z += wave;
+      vWave = wave;
+      vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+      vView = mvPosition.xyz;
+      gl_Position = projectionMatrix * mvPosition;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uShallow;
+    uniform vec3 uDeep;
+    uniform vec3 uFoam;
+    uniform vec3 uHorizon;
+    varying vec2 vPlane;
+    varying float vWave;
+    varying vec3 vView;
+    void main() {
+      float r = length(vPlane);
+      vec3 color = mix(uShallow, uDeep, smoothstep(4.5, 34.0, r));
+      float ring = smoothstep(2.2, 4.2, r) * (1.0 - smoothstep(4.6, 7.4, r));
+      float pulse = 0.5 + 0.5 * sin(r * 2.4 - uTime * 1.7);
+      color = mix(color, uFoam, ring * (0.35 + 0.45 * pulse));
+      float crest = smoothstep(0.16, 0.42, vWave);
+      color = mix(color, vec3(1.0, 0.94, 0.97), crest * 0.3);
+      float dist = length(vView);
+      color = mix(color, uHorizon, smoothstep(32.0, 78.0, dist));
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `,
+});
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(150, 150, 96, 96), oceanMat);
+ocean.rotation.x = -Math.PI / 2;
+ocean.position.y = 0.02;
+scene.add(ocean);
+
+/* ---------- island ---------- */
+const island = new THREE.Group();
+scene.add(island);
+
+const sand = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.1, 3.9, 1.0, 48),
+  new THREE.MeshStandardMaterial({ color: '#f7dfb9', roughness: 0.9 })
+);
+sand.position.y = -0.25;
+island.add(sand);
+
+const shore = new THREE.Mesh(
+  new THREE.TorusGeometry(3.25, 0.08, 8, 64),
+  new THREE.MeshStandardMaterial({ color: '#ffeede', roughness: 0.8 })
+);
+shore.rotation.x = -Math.PI / 2;
+shore.position.y = 0.03;
+island.add(shore);
+
+const grass = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.55, 2.75, 0.16, 48),
+  new THREE.MeshStandardMaterial({ color: '#8fd6a0', roughness: 0.85 })
+);
+grass.position.y = 0.29;
+island.add(grass);
+
+/* ---------- palm trees ---------- */
+const palmUpdate = [];
+
+function createPalm({ x, z, rotY, scale, tint }) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.36, z);
+  g.rotation.y = rotY;
+  g.scale.setScalar(scale);
+
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.1, 0.85, 0.04),
+    new THREE.Vector3(0.34, 1.7, 0.02),
+    new THREE.Vector3(0.46, 2.5, 0),
+  ]);
+  const trunk = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 24, 0.14, 10, false),
+    new THREE.MeshStandardMaterial({ color: '#a9744f', roughness: 0.85 })
+  );
+  g.add(trunk);
+
+  const crown = new THREE.Group();
+  crown.position.set(0.46, 2.5, 0);
+
+  const leafGeo = new THREE.SphereGeometry(0.5, 12, 8);
+  for (let i = 0; i < 7; i++) {
+    const leafGroup = new THREE.Group();
+    leafGroup.rotation.y = (i / 7) * Math.PI * 2 + 0.35;
+
+    const leaf = new THREE.Mesh(
+      leafGeo,
+      new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? tint : '#5fc08a', roughness: 0.6 })
+    );
+    leaf.position.set(0.72, -0.05, 0);
+    leaf.rotation.z = -(0.38 + (i % 2) * 0.14);
+    leaf.scale.set(1.35, 0.1, 0.42);
+
+    leafGroup.add(leaf);
+    crown.add(leafGroup);
+  }
+
+  const coconutGeo = new THREE.SphereGeometry(0.13, 10, 8);
+  const coconutMat = new THREE.MeshStandardMaterial({ color: '#6b4630', roughness: 0.9 });
+  const c1 = new THREE.Mesh(coconutGeo, coconutMat);
+  c1.position.set(0.08, -0.12, 0.08);
+  const c2 = new THREE.Mesh(coconutGeo, coconutMat);
+  c2.position.set(-0.06, -0.14, -0.1);
+  crown.add(c1);
+  crown.add(c2);
+
+  g.add(crown);
+  island.add(g);
+
+  palmUpdate.push({ crown, phase: x * 1.7 + z * 0.9 });
+}
+
+createPalm({ x: 1.6, z: 0.5, rotY: 0.6, scale: 1.0, tint: '#7fd6a0' });
+createPalm({ x: -1.7, z: -0.4, rotY: 2.2, scale: 0.85, tint: '#6fcb9b' });
+createPalm({ x: 1.9, z: 1.35, rotY: -0.9, scale: 0.78, tint: '#86dfa9' });
+
+/* ---------- rocks ---------- */
+const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+const rockMat = new THREE.MeshStandardMaterial({ color: '#b6a5c9', roughness: 0.9 });
+[
+  [3.1, 0.0, -1.6, 0.42],
+  [-3.2, -0.05, 1.2, 0.34],
+  [2.2, 0.0, 2.5, 0.28],
+].forEach((r) => {
+  const rock = new THREE.Mesh(rockGeo, rockMat);
+  rock.position.set(r[0], r[1], r[2]);
+  rock.scale.setScalar(r[3]);
+  rock.rotation.set(r[1] * 2 + 0.5, r[2], r[0]);
+  island.add(rock);
+});
+
+/* ---------- flowers ---------- */
+const flowerColors = ['#ff9ec4', '#ffffff', '#ffc9de', '#c9a8ff'];
+const flowerMats = flowerColors.map(
+  (c) =>
+    new THREE.MeshStandardMaterial({
+      color: c,
+      emissive: c,
+      emissiveIntensity: 0.25,
+      roughness: 0.6,
+    })
+);
+const flowerGeo = new THREE.SphereGeometry(0.075, 10, 8);
+for (let i = 0; i < 16; i++) {
+  const angle = i * 2.399;
+  const radius = 0.9 + (i % 5) * 0.32;
+  const flower = new THREE.Mesh(flowerGeo, flowerMats[i % 4]);
+  flower.position.set(Math.cos(angle) * radius, 0.4, Math.sin(angle) * radius);
+  island.add(flower);
+}
+
+/* ---------- love crystal ---------- */
+const crystal = new THREE.Group();
+crystal.position.set(0, 1.35, 0);
+
+const gem = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.38, 0),
+  new THREE.MeshStandardMaterial({
+    color: '#ff8fc0',
+    emissive: '#ff4f9a',
+    emissiveIntensity: 0.9,
+    roughness: 0.15,
+    metalness: 0.2,
+  })
+);
+crystal.add(gem);
+
+const gemRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.62, 0.025, 8, 40),
+  new THREE.MeshStandardMaterial({ color: '#ffd6e8', emissive: '#ff9ec4', emissiveIntensity: 0.6 })
+);
+gemRing.rotation.x = Math.PI / 2;
+crystal.add(gemRing);
+
+const glowLight = new THREE.PointLight('#ff8fc0', 6, 7, 2);
+crystal.add(glowLight);
+
+island.add(crystal);
+
+/* ---------- floating hearts ---------- */
+function createHeartGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0.35);
+  shape.bezierCurveTo(0, 0.7, -0.45, 1.05, -0.85, 0.62);
+  shape.bezierCurveTo(-1.25, 0.18, -0.7, -0.35, 0, -0.95);
+  shape.bezierCurveTo(0.7, -0.35, 1.25, 0.18, 0.85, 0.62);
+  shape.bezierCurveTo(0.45, 1.05, 0, 0.7, 0, 0.35);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelThickness: 0.05,
+    bevelSize: 0.05,
+    bevelSegments: 2,
+    curveSegments: 14,
+  });
+  geo.center();
+  return geo;
+}
+
+const heartGeo = createHeartGeometry();
+const heartSpecs = [
+  { p: [-5.2, 3.4, -2.5], s: 0.30, speed: 0.7, phase: 0.2, color: '#ff8fb8' },
+  { p: [5.4, 4.0, -3.5], s: 0.26, speed: 0.6, phase: 1.4, color: '#ffb3d1' },
+  { p: [-3.8, 5.2, -6.0], s: 0.34, speed: 0.5, phase: 2.6, color: '#ff6fa5' },
+  { p: [3.6, 5.6, -7.0], s: 0.28, speed: 0.65, phase: 3.4, color: '#ff9ec4' },
+  { p: [0.4, 6.4, -9.0], s: 0.36, speed: 0.45, phase: 4.2, color: '#ffc9de' },
+  { p: [-7.0, 2.2, -5.0], s: 0.24, speed: 0.8, phase: 5.0, color: '#ff6fa5' },
+  { p: [7.2, 2.6, -6.0], s: 0.22, speed: 0.75, phase: 5.8, color: '#ff8fb8' },
+  { p: [-1.8, 4.4, -10.5], s: 0.30, speed: 0.55, phase: 0.9, color: '#ffb3d1' },
+];
+
+const hearts = heartSpecs.map((spec) => {
+  const mesh = new THREE.Mesh(
+    heartGeo,
+    new THREE.MeshStandardMaterial({
+      color: spec.color,
+      emissive: spec.color,
+      emissiveIntensity: 0.5,
+      roughness: 0.35,
+      metalness: 0.1,
+    })
+  );
+  mesh.position.set(spec.p[0], spec.p[1], spec.p[2]);
+  mesh.scale.setScalar(spec.s);
+  scene.add(mesh);
+  return { mesh, spec };
+});
+
+/* ---------- clouds ---------- */
+const cloudMat = new THREE.MeshStandardMaterial({
+  color: '#ffd9e8',
+  emissive: '#ffc2d4',
+  emissiveIntensity: 0.4,
+  roughness: 1,
+});
+
+const cloudSpecs = [
+  { p: [-18, 9.5, -30], s: 4.5, speed: 0.25 },
+  { p: [8, 12.5, -36], s: 5.5, speed: 0.18 },
+  { p: [22, 8, -28], s: 3.8, speed: 0.22 },
+  { p: [-6, 14, -44], s: 6.5, speed: 0.14 },
+];
+
+const clouds = cloudSpecs.map((c) => {
+  const g = new THREE.Group();
+
+  const s1 = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cloudMat);
+  s1.scale.set(1, 0.7, 1);
+
+  const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), cloudMat);
+  s2.position.set(1.1, 0.15, 0);
+
+  const s3 = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 12), cloudMat);
+  s3.position.set(-1.1, -0.1, 0);
+
+  g.add(s1);
+  g.add(s2);
+  g.add(s3);
+  g.position.set(c.p[0], c.p[1], c.p[2]);
+  g.scale.setScalar(c.s);
+  scene.add(g);
+
+  return { group: g, speed: c.speed };
+});
+
+/* =========================================================
+   POINTER / CAMERA RIG
+   ========================================================= */
+const pointer = { x: 0, y: 0 };
+const pointerTarget = { x: 0, y: 0 };
+const camTarget = new THREE.Vector3();
+
+function setPointer(clientX, clientY) {
+  pointerTarget.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerTarget.y = -((clientY / window.innerHeight) * 2 - 1);
+}
+
+window.addEventListener('pointermove', (e) => setPointer(e.clientX, e.clientY), { passive: true });
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches && e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+  },
+  { passive: true }
+);
+
+/* =========================================================
+   ANIMATION LOOP
+   ========================================================= */
+const clock = new THREE.Clock();
+let elapsed = 0;
+let rendered = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  /* ocean waves */
+  oceanMat.uniforms.uTime.value = elapsed;
+
+  /* palm sway */
+  for (let i = 0; i < palmUpdate.length; i++) {
+    const p = palmUpdate[i];
+    p.crown.rotation.z = Math.sin(elapsed * 1.1 + p.phase) * 0.05;
+    p.crown.rotation.x = Math.cos(elapsed * 0.8 + p.phase) * 0.04;
+  }
+
+  /* hearts bobbing */
+  for (let i = 0; i < hearts.length; i++) {
+    const h = hearts[i];
+    const s = h.spec;
+    h.mesh.position.y = s.p[1] + Math.sin(elapsed * s.speed + s.phase) * 0.55;
+    h.mesh.rotation.y = elapsed * s.speed * 0.7 + s.phase;
+    h.mesh.rotation.z = Math.sin(elapsed * s.speed + s.phase) * 0.18;
+  }
+
+  /* clouds drifting */
+  for (let i = 0; i < clouds.length; i++) {
+    const c = clouds[i];
+    c.group.position.x += dt * c.speed;
+    if (c.group.position.x > 38) c.group.position.x = -38;
+  }
+
+  /* love crystal */
+  crystal.position.y = 1.35 + Math.sin(elapsed * 1.2) * 0.14;
+  crystal.rotation.y = elapsed * 0.6;
+
+  /* camera parallax */
+  const k = Math.min(1, dt * 3);
+  pointer.x += (pointerTarget.x - pointer.x) * k;
+  pointer.y += (pointerTarget.y - pointer.y) * k;
+
+  const baseY = 2.7 + (viewScale - 1) * 0.55;
+  const baseZ = 11 * viewScale;
+
+  camTarget.set(
+    pointer.x * 1.4,
+    baseY + pointer.y * 0.45 + Math.sin(elapsed * 0.5) * 0.08,
+    baseZ - Math.abs(pointer.x) * 0.4
+  );
+  camera.position.lerp(camTarget, Math.min(1, dt * 2.4));
+  camera.lookAt(0, 1.35, 0);
+
+  renderer.render(scene, camera);
+
+  if (!rendered) {
+    rendered = true;
+    sceneReady = true;
+  }
+
+  updateLoader();
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+document.getElementById('btn-login').addEventListener('click', () => openPanel('login'));
+document.getElementById('btn-register').addEventListener('click', () => openPanel('register'));
+document.getElementById('btn-journey').addEventListener('click', () => openPanel('journey'));
+document.getElementById('btn-settings').addEventListener('click', () => openPanel('settings'));
+
+document.getElementById('panel-close').addEventListener('click', closePanel);
+document.getElementById('panel-ok').addEventListener('click', closePanel);
+
+backdrop.addEventListener('click', (e) => {
+  if (e.target === backdrop) closePanel();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePanel();
+});
+
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+/* =========================================================
+   START
+   ========================================================= */
+resize();
+camera.position.set(0, 2.7 + (viewScale - 1) * 0.55, 11 * viewScale);
+camera.lookAt(0, 1.35, 0);
+animate();
+</script>
+</body>
+</html>
